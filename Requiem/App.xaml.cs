@@ -1,4 +1,5 @@
 using System.Windows;
+using Requiem.ViewModels;
 using Requiem.Views;
 
 namespace Requiem;
@@ -9,6 +10,11 @@ public partial class App : Application
     {
         base.OnStartup(e);
 
-        new MainWindow().Show();
+        var player = new PlayerViewModel();
+        var window = new MainWindow { DataContext = player };
+
+        MainWindow = window;
+        Exit += (_, _) => player.Dispose();
+        window.Show();
     }
 }
