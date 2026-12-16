@@ -30,6 +30,8 @@ public class PlayerViewModel : ObservableObject, IDisposable
         PlayPauseCommand = new RelayCommand(PlayPause);
         StopCommand = new RelayCommand(Stop);
         MuteCommand = new RelayCommand(ToggleMute);
+        NextCommand = new RelayCommand(() => PlayNext(), () => Tracks.Count > 0);
+        PreviousCommand = new RelayCommand(PlayPrevious, () => Tracks.Count > 0);
         RefreshCommand = new RelayCommand(LoadMusicFolder);
 
         _playback.PlaybackStopped += OnPlaybackStopped;
@@ -50,6 +52,10 @@ public class PlayerViewModel : ObservableObject, IDisposable
     public RelayCommand StopCommand { get; }
 
     public RelayCommand MuteCommand { get; }
+
+    public RelayCommand NextCommand { get; }
+
+    public RelayCommand PreviousCommand { get; }
 
     public RelayCommand RefreshCommand { get; }
 
@@ -278,6 +284,49 @@ public class PlayerViewModel : ObservableObject, IDisposable
         _playback.Play();
         IsPlaying = true;
         track.PlayCount++;
+    }
+
+    private bool PlayNext()
+    {
+        if (Tracks.Count == 0)
+        {
+            return false;
+        }
+
+        var index = CurrentTrack is null ? -1 : Tracks.IndexOf(CurrentTrack);
+
+        if (index < 0)
+        {
+            PlayTrack(Tracks[0]);
+            return true;
+        }
+
+        var next = index + 1;
+
+        if (next >= Tracks.Count)
+        {
+            return false;
+        }
+
+        PlayTrack(Tracks[next]);
+        return true;
+    }
+
+    private void PlayPrevious()
+    {
+        if (Tracks.Count == 0)
+        {
+            return;
+        }
+
+        var index = CurrentTrack is null ? -1 : Tracks.IndexOf(CurrentTrack);
+
+        if (index <= 0)
+        {
+            return;
+        }
+
+        PlayTrack(Tracks[index - 1]);
     }
 
     private void PlayPause()

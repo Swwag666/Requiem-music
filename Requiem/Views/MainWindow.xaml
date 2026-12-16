@@ -3,7 +3,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="Requiem"
         Height="640" Width="1000"
-        MinHeight="480" MinWidth="860"
+        MinHeight="480" MinWidth="960"
         WindowStartupLocation="CenterScreen">
     <Grid Margin="12">
         <Grid.ColumnDefinitions>
@@ -38,35 +38,44 @@
 
             <Border DockPanel.Dock="Bottom" BorderBrush="#DDDDDD" BorderThickness="1"
                     CornerRadius="4" Padding="12" Margin="0,10,0,0">
-                <Grid>
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="Auto" />
-                        <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="Auto" />
-                    </Grid.ColumnDefinitions>
-
-                    <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
-                        <Button Content="{Binding PlayPauseText}" Width="72" Padding="0,4"
-                                Command="{Binding PlayPauseCommand}" />
-                        <Button Content="Стоп" Width="56" Padding="0,4" Margin="6,0,0,0"
-                                Command="{Binding StopCommand}" />
-                    </StackPanel>
-
-                    <StackPanel Grid.Column="1" Margin="14,0">
+                <StackPanel>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
                         <ProgressBar Height="6" VerticalAlignment="Center"
                                      Maximum="{Binding Duration}"
                                      Value="{Binding Position, Mode=OneWay}" />
-                        <TextBlock Text="{Binding TimeText}" FontSize="11"
-                                   Foreground="#666666" Margin="0,4,0,0" />
-                    </StackPanel>
+                        <TextBlock Grid.Column="1" Text="{Binding TimeText}" FontSize="11"
+                                   Foreground="#666666" Margin="10,0,0,0" VerticalAlignment="Center" />
+                    </Grid>
 
-                    <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
-                        <Slider Width="110" Minimum="0" Maximum="100" VerticalAlignment="Center"
-                                Value="{Binding Volume, Mode=TwoWay}" />
-                        <Button Content="{Binding MuteText}" Width="56" Padding="0,4" Margin="10,0,0,0"
-                                Command="{Binding MuteCommand}" />
-                    </StackPanel>
-                </Grid>
+                    <Grid Margin="0,10,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <Button Content="Назад" Width="56" Padding="0,4"
+                                    Command="{Binding PreviousCommand}" />
+                            <Button Content="{Binding PlayPauseText}" Width="72" Padding="0,4" Margin="6,0,0,0"
+                                    Command="{Binding PlayPauseCommand}" />
+                            <Button Content="Стоп" Width="56" Padding="0,4" Margin="6,0,0,0"
+                                    Command="{Binding StopCommand}" />
+                            <Button Content="Далее" Width="56" Padding="0,4" Margin="6,0,0,0"
+                                    Command="{Binding NextCommand}" />
+                        </StackPanel>
+
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                            <Slider Width="100" Minimum="0" Maximum="100" VerticalAlignment="Center"
+                                    Value="{Binding Volume, Mode=TwoWay}" />
+                            <Button Content="{Binding MuteText}" Width="56" Padding="0,4" Margin="10,0,0,0"
+                                    Command="{Binding MuteCommand}" />
+                        </StackPanel>
+                    </Grid>
+                </StackPanel>
             </Border>
 
             <DataGrid x:Name="TracksGrid" AutoGenerateColumns="False" IsReadOnly="True"
