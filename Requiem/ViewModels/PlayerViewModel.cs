@@ -317,7 +317,7 @@ public class PlayerViewModel : ObservableObject, IDisposable
         }
     }
 
-    private void PlayTrack(Track track)
+    private void PlayTrack(Track track, int attempts = 0)
     {
         _stopRequested = false;
 
@@ -332,6 +332,14 @@ public class PlayerViewModel : ObservableObject, IDisposable
                 "Requiem",
                 MessageBoxButton.OK,
                 MessageBoxImage.Warning);
+
+            var index = Tracks.IndexOf(track);
+
+            if (attempts < Tracks.Count && index >= 0 && index + 1 < Tracks.Count)
+            {
+                PlayTrack(Tracks[index + 1], attempts + 1);
+            }
+
             return;
         }
 
