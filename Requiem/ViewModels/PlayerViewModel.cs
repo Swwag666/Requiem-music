@@ -25,6 +25,8 @@ public class PlayerViewModel : ObservableObject, IDisposable
     private bool _isPlaying;
     private bool _stopRequested;
     private RepeatMode _repeatMode = RepeatMode.None;
+    private bool _isShuffle;
+    private readonly Random _random = new();
 
     public PlayerViewModel()
     {
@@ -35,6 +37,7 @@ public class PlayerViewModel : ObservableObject, IDisposable
         NextCommand = new RelayCommand(() => PlayNext(), () => Tracks.Count > 0);
         PreviousCommand = new RelayCommand(PlayPrevious, () => Tracks.Count > 0);
         RepeatCommand = new RelayCommand(CycleRepeat);
+        ShuffleCommand = new RelayCommand(ToggleShuffle);
         RefreshCommand = new RelayCommand(LoadMusicFolder);
 
         _playback.PlaybackStopped += OnPlaybackStopped;
@@ -62,7 +65,23 @@ public class PlayerViewModel : ObservableObject, IDisposable
 
     public RelayCommand RepeatCommand { get; }
 
+    public RelayCommand ShuffleCommand { get; }
+
     public RelayCommand RefreshCommand { get; }
+
+    public bool IsShuffle
+    {
+        get => _isShuffle;
+        private set
+        {
+            if (Set(ref _isShuffle, value))
+            {
+                OnPropertyChanged(nameof(ShuffleText));
+            }
+        }
+    }
+
+    public string ShuffleText => IsShuffle ? "Shuffle: вкл" : "Shuffle: выкл";
 
     public RepeatMode RepeatMode
     {
@@ -327,6 +346,19 @@ public class PlayerViewModel : ObservableObject, IDisposable
             return true;
         }
 
+        if (IsShuffle && Tracks.Count > 1)
+        {
+            var random = index;
+
+            while (random == index)
+            {
+                random = _random.Next(Tracks.Count);
+            }
+
+            PlayTrack(Tracks[random]);
+            return true;
+        }
+
         var next = index + 1;
 
         if (next >= Tracks.Count)
@@ -405,6 +437,11 @@ public class PlayerViewModel : ObservableObject, IDisposable
     private void ToggleMute()
     {
         SetMuted(!IsMuted);
+    }
+
+    private void ToggleShuffle()
+    {
+        IsShuffle = !IsShuffle;
     }
 
     private void CycleRepeat()
