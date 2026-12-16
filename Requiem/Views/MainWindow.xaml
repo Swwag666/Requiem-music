@@ -44,9 +44,12 @@
                             <ColumnDefinition Width="*" />
                             <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
-                        <ProgressBar Height="6" VerticalAlignment="Center"
-                                     Maximum="{Binding Duration}"
-                                     Value="{Binding Position, Mode=OneWay}" />
+                        <Slider x:Name="PositionSlider" VerticalAlignment="Center"
+                                Minimum="0" Maximum="{Binding Duration}"
+                                Value="{Binding Position, Mode=TwoWay}"
+                                IsMoveToPointEnabled="True"
+                                PreviewMouseLeftButtonDown="PositionSlider_PreviewMouseLeftButtonDown"
+                                PreviewMouseLeftButtonUp="PositionSlider_PreviewMouseLeftButtonUp" />
                         <TextBlock Grid.Column="1" Text="{Binding TimeText}" FontSize="11"
                                    Foreground="#666666" Margin="10,0,0,0" VerticalAlignment="Center" />
                     </Grid>

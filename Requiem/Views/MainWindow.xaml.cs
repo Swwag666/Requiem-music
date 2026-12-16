@@ -29,6 +29,23 @@ public partial class MainWindow : Window
         }
     }
 
+    private void PositionSlider_PreviewMouseLeftButtonDown(object sender, MouseButtonEventArgs e)
+    {
+        if (DataContext is PlayerViewModel player)
+        {
+            player.IsSeeking = true;
+        }
+    }
+
+    private void PositionSlider_PreviewMouseLeftButtonUp(object sender, MouseButtonEventArgs e)
+    {
+        if (DataContext is PlayerViewModel player)
+        {
+            player.IsSeeking = false;
+            player.Seek(PositionSlider.Value);
+        }
+    }
+
     private static T? FindParent<T>(DependencyObject? child) where T : DependencyObject
     {
         while (child is not null)

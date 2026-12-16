@@ -111,14 +111,21 @@ public class PlayerViewModel : ObservableObject, IDisposable
     public double Position
     {
         get => _position;
-        private set
+        set
         {
             if (Set(ref _position, value))
             {
                 OnPropertyChanged(nameof(TimeText));
+
+                if (IsSeeking && CurrentTrack is not null)
+                {
+                    _playback.Position = TimeSpan.FromSeconds(value);
+                }
             }
         }
     }
+
+    public bool IsSeeking { get; set; }
 
     public double Duration
     {
@@ -195,6 +202,12 @@ public class PlayerViewModel : ObservableObject, IDisposable
     public void Play(Track track)
     {
         PlayTrack(track);
+    }
+
+    public void Seek(double seconds)
+    {
+        _playback.Position = TimeSpan.FromSeconds(seconds);
+        Position = seconds;
     }
 
     private void Open()
@@ -470,7 +483,7 @@ public class PlayerViewModel : ObservableObject, IDisposable
 
     private void OnTimerTick(object? sender, EventArgs e)
     {
-        if (CurrentTrack is null)
+        if (CurrentTrack is null || IsSeeking)
         {
             return;
         }
