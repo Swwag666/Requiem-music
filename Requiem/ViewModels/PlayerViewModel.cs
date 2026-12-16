@@ -15,6 +15,7 @@ public class PlayerViewModel : ObservableObject, IDisposable
     private static readonly string MusicFolder = Path.Combine(AppContext.BaseDirectory, "Music");
 
     private readonly PlaybackService _playback = new();
+    private readonly TagService _tags = new();
     private readonly DispatcherTimer _timer;
 
     private Track? _currentTrack;
@@ -275,10 +276,14 @@ public class PlayerViewModel : ObservableObject, IDisposable
                 continue;
             }
 
+            var tags = _tags.ReadTags(file);
+
             Tracks.Add(new Track
             {
                 Path = file,
-                Title = Path.GetFileNameWithoutExtension(file),
+                Title = string.IsNullOrEmpty(tags.Title) ? Path.GetFileNameWithoutExtension(file) : tags.Title,
+                Artist = tags.Artist,
+                Album = tags.Album,
                 Duration = ReadDuration(file)
             });
 
