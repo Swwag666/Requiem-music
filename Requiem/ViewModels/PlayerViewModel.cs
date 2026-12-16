@@ -23,6 +23,7 @@ public class PlayerViewModel : ObservableObject, IDisposable
     private double _volume = 80;
     private bool _isMuted;
     private bool _isPlaying;
+    private bool _stopRequested;
 
     public PlayerViewModel()
     {
@@ -258,6 +259,8 @@ public class PlayerViewModel : ObservableObject, IDisposable
 
     private void PlayTrack(Track track)
     {
+        _stopRequested = false;
+
         try
         {
             _playback.Open(track.Path);
@@ -360,6 +363,7 @@ public class PlayerViewModel : ObservableObject, IDisposable
             return;
         }
 
+        _stopRequested = true;
         _playback.Stop();
         IsPlaying = false;
         Position = 0;
@@ -405,13 +409,35 @@ public class PlayerViewModel : ObservableObject, IDisposable
 
         dispatcher.BeginInvoke(new Action(() =>
         {
+            var stoppedByUser = _stopRequested;
+            _stopRequested = false;
+
             if (_playback.IsPlaying)
             {
                 return;
             }
 
             IsPlaying = false;
-            Position = 0;
+
+            if (e.Exception is not null)
+            {
+                MessageBox.Show(
+                    $"Ошибка воспроизведения: {e.Exception.Message}",
+                    "Requiem",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Warning);
+            }
+
+            if (stoppedByUser || CurrentTrack is null)
+            {
+                Position = 0;
+                return;
+            }
+
+            if (!PlayNext())
+            {
+                Position = 0;
+            }
         }));
     }
 
