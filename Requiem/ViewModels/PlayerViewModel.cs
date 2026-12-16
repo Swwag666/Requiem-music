@@ -1,6 +1,8 @@
 using System.Collections.ObjectModel;
+using System.ComponentModel;
 using System.IO;
 using System.Windows;
+using System.Windows.Data;
 using System.Windows.Threading;
 using Microsoft.Win32;
 using NAudio.Wave;
@@ -16,6 +18,7 @@ public class PlayerViewModel : ObservableObject, IDisposable
 
     private readonly PlaybackService _playback = new();
     private readonly TagService _tags = new();
+    private readonly ICollectionView _tracksView;
     private readonly DispatcherTimer _timer;
 
     private Track? _currentTrack;
@@ -27,6 +30,7 @@ public class PlayerViewModel : ObservableObject, IDisposable
     private bool _stopRequested;
     private RepeatMode _repeatMode = RepeatMode.None;
     private bool _isShuffle;
+    private string _searchText = string.Empty;
     private readonly Random _random = new();
 
     public PlayerViewModel()
@@ -47,10 +51,27 @@ public class PlayerViewModel : ObservableObject, IDisposable
         _timer.Tick += OnTimerTick;
         _timer.Start();
 
+        _tracksView = CollectionViewSource.GetDefaultView(Tracks);
+        _tracksView.Filter = FilterTrack;
+
         LoadMusicFolder();
     }
 
     public ObservableCollection<Track> Tracks { get; } = new();
+
+    public ICollectionView TracksView => _tracksView;
+
+    public string SearchText
+    {
+        get => _searchText;
+        set
+        {
+            if (Set(ref _searchText, value))
+            {
+                TracksView.Refresh();
+            }
+        }
+    }
 
     public RelayCommand OpenCommand { get; }
 
@@ -484,6 +505,24 @@ public class PlayerViewModel : ObservableObject, IDisposable
     {
         IsMuted = muted;
         _playback.Volume = muted ? 0f : (float)(Volume / 100);
+    }
+
+    private bool FilterTrack(object item)
+    {
+        if (item is not Track track)
+        {
+            return false;
+        }
+
+        if (string.IsNullOrWhiteSpace(SearchText))
+        {
+            return true;
+        }
+
+        var text = SearchText.Trim();
+
+        return track.Title.Contains(text, StringComparison.CurrentCultureIgnoreCase)
+            || track.Artist.Contains(text, StringComparison.CurrentCultureIgnoreCase);
     }
 
     private void Renumber()

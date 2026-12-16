@@ -27,7 +27,8 @@
                     <ColumnDefinition Width="*" />
                     <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
-                <TextBox x:Name="SearchBox" Padding="6,5" VerticalContentAlignment="Center" />
+                <TextBox x:Name="SearchBox" Padding="6,5" VerticalContentAlignment="Center"
+                         Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}" />
                 <StackPanel Grid.Column="1" Orientation="Horizontal">
                     <Button Content="Обновить" Padding="12,5" Margin="8,0,0,0"
                             Command="{Binding RefreshCommand}" ToolTip="Перечитать папку Music" />
@@ -89,7 +90,7 @@
                       CanUserAddRows="False" SelectionMode="Single"
                       HeadersVisibility="Column" GridLinesVisibility="Horizontal"
                       MouseDoubleClick="TracksGrid_MouseDoubleClick"
-                      ItemsSource="{Binding Tracks}">
+                      ItemsSource="{Binding TracksView}">
                 <DataGrid.Columns>
                     <DataGridTextColumn Header="№" Binding="{Binding Number}" Width="40" />
                     <DataGridTextColumn Header="Название" Binding="{Binding Title}" Width="*" />
