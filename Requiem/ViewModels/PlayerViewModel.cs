@@ -12,6 +12,8 @@ namespace Requiem.ViewModels;
 
 public class PlayerViewModel : ObservableObject, IDisposable
 {
+    private static readonly string MusicFolder = Path.Combine(AppContext.BaseDirectory, "Music");
+
     private readonly PlaybackService _playback = new();
     private readonly DispatcherTimer _timer;
 
@@ -28,12 +30,15 @@ public class PlayerViewModel : ObservableObject, IDisposable
         PlayPauseCommand = new RelayCommand(PlayPause);
         StopCommand = new RelayCommand(Stop);
         MuteCommand = new RelayCommand(ToggleMute);
+        RefreshCommand = new RelayCommand(LoadMusicFolder);
 
         _playback.PlaybackStopped += OnPlaybackStopped;
 
         _timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(250) };
         _timer.Tick += OnTimerTick;
         _timer.Start();
+
+        LoadMusicFolder();
     }
 
     public ObservableCollection<Track> Tracks { get; } = new();
@@ -45,6 +50,8 @@ public class PlayerViewModel : ObservableObject, IDisposable
     public RelayCommand StopCommand { get; }
 
     public RelayCommand MuteCommand { get; }
+
+    public RelayCommand RefreshCommand { get; }
 
     public Track? CurrentTrack
     {
@@ -136,13 +143,18 @@ public class PlayerViewModel : ObservableObject, IDisposable
         _playback.Dispose();
     }
 
+    public void Play(Track track)
+    {
+        PlayTrack(track);
+    }
+
     private void Open()
     {
         var dialog = new OpenFileDialog
         {
-            Title = "Открыть аудиофайл",
+            Title = "Добавить аудиофайлы",
             Filter = "Аудиофайлы (*.mp3;*.wav)|*.mp3;*.wav",
-            Multiselect = false
+            Multiselect = true
         };
 
         if (dialog.ShowDialog() != true)
@@ -150,21 +162,92 @@ public class PlayerViewModel : ObservableObject, IDisposable
             return;
         }
 
-        var track = Tracks.FirstOrDefault(t => string.Equals(t.Path, dialog.FileName, StringComparison.OrdinalIgnoreCase));
-
-        if (track is null)
+        foreach (var file in dialog.FileNames)
         {
-            track = new Track
-            {
-                Path = dialog.FileName,
-                Title = Path.GetFileNameWithoutExtension(dialog.FileName)
-            };
+            var target = Path.Combine(MusicFolder, Path.GetFileName(file));
 
-            Tracks.Add(track);
-            Renumber();
+            if (string.Equals(Path.GetFullPath(file), target, StringComparison.OrdinalIgnoreCase) || File.Exists(target))
+            {
+                continue;
+            }
+
+            try
+            {
+                File.Copy(file, target);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(
+                    $"Не удалось добавить файл «{Path.GetFileName(file)}».\n{ex.Message}",
+                    "Requiem",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Warning);
+            }
         }
 
-        PlayTrack(track);
+        LoadMusicFolder();
+    }
+
+    private void LoadMusicFolder()
+    {
+        try
+        {
+            Directory.CreateDirectory(MusicFolder);
+        }
+        catch (Exception)
+        {
+            return;
+        }
+
+        var files = Directory
+            .GetFiles(MusicFolder, "*.*", SearchOption.AllDirectories)
+            .Where(IsAudioFile)
+            .OrderBy(f => Path.GetFileName(f), StringComparer.CurrentCultureIgnoreCase);
+
+        var added = false;
+
+        foreach (var file in files)
+        {
+            if (Tracks.Any(t => string.Equals(t.Path, file, StringComparison.OrdinalIgnoreCase)))
+            {
+                continue;
+            }
+
+            Tracks.Add(new Track
+            {
+                Path = file,
+                Title = Path.GetFileNameWithoutExtension(file),
+                Duration = ReadDuration(file)
+            });
+
+            added = true;
+        }
+
+        if (added)
+        {
+            Renumber();
+        }
+    }
+
+    private static bool IsAudioFile(string path)
+    {
+        var extension = Path.GetExtension(path);
+
+        return extension.Equals(".mp3", StringComparison.OrdinalIgnoreCase)
+            || extension.Equals(".wav", StringComparison.OrdinalIgnoreCase);
+    }
+
+    private static TimeSpan ReadDuration(string path)
+    {
+        try
+        {
+            using var reader = new AudioFileReader(path);
+            return reader.TotalTime;
+        }
+        catch (Exception)
+        {
+            return TimeSpan.Zero;
+        }
     }
 
     private void PlayTrack(Track track)

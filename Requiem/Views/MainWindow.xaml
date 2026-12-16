@@ -28,8 +28,12 @@
                     <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
                 <TextBox x:Name="SearchBox" Padding="6,5" VerticalContentAlignment="Center" />
-                <Button Grid.Column="1" Content="Открыть файл" Padding="12,5" Margin="8,0,0,0"
-                        Command="{Binding OpenCommand}" />
+                <StackPanel Grid.Column="1" Orientation="Horizontal">
+                    <Button Content="Обновить" Padding="12,5" Margin="8,0,0,0"
+                            Command="{Binding RefreshCommand}" ToolTip="Перечитать папку Music" />
+                    <Button Content="Добавить файлы" Padding="12,5" Margin="8,0,0,0"
+                            Command="{Binding OpenCommand}" />
+                </StackPanel>
             </Grid>
 
             <Border DockPanel.Dock="Bottom" BorderBrush="#DDDDDD" BorderThickness="1"
@@ -68,6 +72,7 @@
             <DataGrid x:Name="TracksGrid" AutoGenerateColumns="False" IsReadOnly="True"
                       CanUserAddRows="False" SelectionMode="Single"
                       HeadersVisibility="Column" GridLinesVisibility="Horizontal"
+                      MouseDoubleClick="TracksGrid_MouseDoubleClick"
                       ItemsSource="{Binding Tracks}">
                 <DataGrid.Columns>
                     <DataGridTextColumn Header="№" Binding="{Binding Number}" Width="40" />
