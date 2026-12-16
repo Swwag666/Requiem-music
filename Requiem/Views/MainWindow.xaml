@@ -69,6 +69,8 @@
                         </StackPanel>
 
                         <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                            <Button Content="{Binding RepeatText}" Padding="8,4" Margin="0,0,6,0"
+                                    Command="{Binding RepeatCommand}" ToolTip="Режим повтора" />
                             <Slider Width="100" Minimum="0" Maximum="100" VerticalAlignment="Center"
                                     Value="{Binding Volume, Mode=TwoWay}" />
                             <Button Content="{Binding MuteText}" Width="56" Padding="0,4" Margin="10,0,0,0"

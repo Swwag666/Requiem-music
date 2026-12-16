@@ -24,6 +24,7 @@ public class PlayerViewModel : ObservableObject, IDisposable
     private bool _isMuted;
     private bool _isPlaying;
     private bool _stopRequested;
+    private RepeatMode _repeatMode = RepeatMode.None;
 
     public PlayerViewModel()
     {
@@ -33,6 +34,7 @@ public class PlayerViewModel : ObservableObject, IDisposable
         MuteCommand = new RelayCommand(ToggleMute);
         NextCommand = new RelayCommand(() => PlayNext(), () => Tracks.Count > 0);
         PreviousCommand = new RelayCommand(PlayPrevious, () => Tracks.Count > 0);
+        RepeatCommand = new RelayCommand(CycleRepeat);
         RefreshCommand = new RelayCommand(LoadMusicFolder);
 
         _playback.PlaybackStopped += OnPlaybackStopped;
@@ -58,7 +60,28 @@ public class PlayerViewModel : ObservableObject, IDisposable
 
     public RelayCommand PreviousCommand { get; }
 
+    public RelayCommand RepeatCommand { get; }
+
     public RelayCommand RefreshCommand { get; }
+
+    public RepeatMode RepeatMode
+    {
+        get => _repeatMode;
+        private set
+        {
+            if (Set(ref _repeatMode, value))
+            {
+                OnPropertyChanged(nameof(RepeatText));
+            }
+        }
+    }
+
+    public string RepeatText => RepeatMode switch
+    {
+        RepeatMode.All => "Повтор: все",
+        RepeatMode.One => "Повтор: трек",
+        _ => "Повтор: выкл"
+    };
 
     public Track? CurrentTrack
     {
@@ -308,7 +331,12 @@ public class PlayerViewModel : ObservableObject, IDisposable
 
         if (next >= Tracks.Count)
         {
-            return false;
+            if (RepeatMode != RepeatMode.All)
+            {
+                return false;
+            }
+
+            next = 0;
         }
 
         PlayTrack(Tracks[next]);
@@ -326,6 +354,11 @@ public class PlayerViewModel : ObservableObject, IDisposable
 
         if (index <= 0)
         {
+            if (RepeatMode == RepeatMode.All && Tracks.Count > 0)
+            {
+                PlayTrack(Tracks[^1]);
+            }
+
             return;
         }
 
@@ -372,6 +405,16 @@ public class PlayerViewModel : ObservableObject, IDisposable
     private void ToggleMute()
     {
         SetMuted(!IsMuted);
+    }
+
+    private void CycleRepeat()
+    {
+        RepeatMode = RepeatMode switch
+        {
+            RepeatMode.None => RepeatMode.All,
+            RepeatMode.All => RepeatMode.One,
+            _ => RepeatMode.None
+        };
     }
 
     private void SetMuted(bool muted)
@@ -431,6 +474,12 @@ public class PlayerViewModel : ObservableObject, IDisposable
             if (stoppedByUser || CurrentTrack is null)
             {
                 Position = 0;
+                return;
+            }
+
+            if (RepeatMode == RepeatMode.One)
+            {
+                PlayTrack(CurrentTrack);
                 return;
             }
 
