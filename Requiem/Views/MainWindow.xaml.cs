@@ -46,6 +46,94 @@ public partial class MainWindow : Window
         }
     }
 
+    private void CreatePlaylist_Click(object sender, RoutedEventArgs e)
+    {
+        if (DataContext is not PlayerViewModel player)
+        {
+            return;
+        }
+
+        var dialog = new PlaylistNameWindow("Новый плейлист", "Плейлист " + (player.Playlists.Count + 1))
+        {
+            Owner = this
+        };
+
+        if (dialog.ShowDialog() == true)
+        {
+            player.CreatePlaylist(dialog.PlaylistName);
+        }
+    }
+
+    private void RenamePlaylist_Click(object sender, RoutedEventArgs e)
+    {
+        if (DataContext is not PlayerViewModel player || player.SelectedPlaylist is null)
+        {
+            return;
+        }
+
+        var dialog = new PlaylistNameWindow("Переименовать плейлист", player.SelectedPlaylist.Name)
+        {
+            Owner = this
+        };
+
+        if (dialog.ShowDialog() == true)
+        {
+            player.RenameSelectedPlaylist(dialog.PlaylistName);
+        }
+    }
+
+    private void DeletePlaylist_Click(object sender, RoutedEventArgs e)
+    {
+        if (DataContext is not PlayerViewModel player || player.SelectedPlaylist is null)
+        {
+            return;
+        }
+
+        var answer = MessageBox.Show(
+            $"Удалить плейлист «{player.SelectedPlaylist.Name}»?",
+            "Requiem",
+            MessageBoxButton.YesNo,
+            MessageBoxImage.Question);
+
+        if (answer == MessageBoxResult.Yes)
+        {
+            player.DeleteSelectedPlaylist();
+        }
+    }
+
+    private void Properties_Click(object sender, RoutedEventArgs e)
+    {
+        if (DataContext is not PlayerViewModel player || player.SelectedTrack is null)
+        {
+            MessageBox.Show("Выберите трек в списке.", "Requiem", MessageBoxButton.OK, MessageBoxImage.Information);
+            return;
+        }
+
+        var window = new TrackPropertiesWindow
+        {
+            DataContext = player.SelectedTrack,
+            Owner = this
+        };
+
+        window.ShowDialog();
+    }
+
+    private void History_Click(object sender, RoutedEventArgs e)
+    {
+        if (DataContext is not PlayerViewModel player)
+        {
+            return;
+        }
+
+        var window = new HistoryWindow
+        {
+            DataContext = new HistoryViewModel(player.History),
+            Owner = this
+        };
+
+        window.ShowDialog();
+    }
+
     private static T? FindParent<T>(DependencyObject? child) where T : DependencyObject
     {
         while (child is not null)
