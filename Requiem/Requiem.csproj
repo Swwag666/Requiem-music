@@ -18,7 +18,16 @@
   </ItemGroup>
 
   <ItemGroup>
-    <None Update="Music\**\*" CopyToOutputDirectory="PreserveNewest" />
+    <None Update="Music\**\*" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
+
+  <Target Name="CopyMusicToPublish" AfterTargets="Publish">
+    <ItemGroup>
+      <MusicFiles Include="Music\**\*" />
+    </ItemGroup>
+    <Copy SourceFiles="@(MusicFiles)"
+          DestinationFiles="@(MusicFiles->'$(PublishDir)Music\%(RecursiveDir)%(Filename)%(Extension)')"
+          SkipUnchangedFiles="true" />
+  </Target>
 
 </Project>

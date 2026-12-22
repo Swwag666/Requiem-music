@@ -86,6 +86,14 @@ dotnet run
 
 Или открыть проект в Visual Studio 2022 и запустить (**F5**).
 
+Самостоятельный исполняемый файл (установка .NET на компьютер пользователя не нужна):
+
+```bash
+dotnet publish -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true
+```
+
+Готовый `Requiem.exe` и папка `Music` окажутся в `Requiem/bin/Release/net8.0-windows/win-x64/publish/`.
+
 ## Как пользоваться
 
 1. Треки лежат в папке `Music` рядом с программой — при первом запуске они уже в списке. «Добавить файлы» и «Добавить папку» копируют выбранное в `Music`, «Обновить» перечитывает папку
