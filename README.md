@@ -78,13 +78,13 @@
 
 Нужны Windows и [.NET SDK 8](https://dotnet.microsoft.com/download/dotnet/8.0).
 
-Из консоли, из папки проекта:
+Из консоли, из корня репозитория:
 
 ```bash
-dotnet run
+dotnet run --project Requiem
 ```
 
-Или открыть проект в Visual Studio 2022 и запустить (**F5**).
+Или открыть `Requiem.sln` в Visual Studio 2022 и запустить (**F5**).
 
 Самостоятельный исполняемый файл (установка .NET на компьютер пользователя не нужна):
 
