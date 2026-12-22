@@ -19,8 +19,8 @@
                 <Button Content="Переименовать" Padding="6,4" Margin="0,0,0,4" Click="RenamePlaylist_Click" />
                 <Button Content="Удалить" Padding="6,4" Click="DeletePlaylist_Click" />
             </StackPanel>
-            <ListBox ItemsSource="{Binding Playlists}"
-                     SelectedItem="{Binding SelectedPlaylist}"
+            <ListBox ItemsSource="{Binding Playlist.Playlists}"
+                     SelectedItem="{Binding Playlist.SelectedPlaylist}"
                      DisplayMemberPath="Name" />
         </DockPanel>
 
@@ -32,24 +32,24 @@
                         <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
                     <TextBox x:Name="SearchBox" Padding="6,5" VerticalContentAlignment="Center"
-                             Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}" />
+                             Text="{Binding Playlist.SearchText, UpdateSourceTrigger=PropertyChanged}" />
                     <StackPanel Grid.Column="1" Orientation="Horizontal">
                         <Button Content="Добавить файлы" Padding="12,5" Margin="8,0,0,0"
-                                Command="{Binding OpenCommand}" />
+                                Command="{Binding Playlist.OpenCommand}" />
                         <Button Content="Добавить папку" Padding="12,5" Margin="8,0,0,0"
-                                Command="{Binding AddFolderCommand}" />
+                                Command="{Binding Playlist.AddFolderCommand}" />
                         <Button Content="Обновить" Padding="12,5" Margin="8,0,0,0"
-                                Command="{Binding RefreshCommand}" ToolTip="Перечитать папку Music" />
+                                Command="{Binding Playlist.RefreshCommand}" ToolTip="Перечитать папку Music" />
                     </StackPanel>
                 </Grid>
 
                 <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
-                    <Button Content="Вверх" Padding="10,4" Command="{Binding MoveUpCommand}" />
-                    <Button Content="Вниз" Padding="10,4" Margin="6,0,0,0" Command="{Binding MoveDownCommand}" />
+                    <Button Content="Вверх" Padding="10,4" Command="{Binding Playlist.MoveUpCommand}" />
+                    <Button Content="Вниз" Padding="10,4" Margin="6,0,0,0" Command="{Binding Playlist.MoveDownCommand}" />
                     <Button Content="Удалить трек" Padding="10,4" Margin="6,0,0,0"
-                            Command="{Binding RemoveTrackCommand}" />
+                            Command="{Binding Playlist.RemoveTrackCommand}" />
                     <Button Content="Очистить список" Padding="10,4" Margin="6,0,0,0"
-                            Command="{Binding ClearPlaylistCommand}" />
+                            Command="{Binding Playlist.ClearPlaylistCommand}" />
                     <Button Content="Свойства" Padding="10,4" Margin="6,0,0,0" Click="Properties_Click" />
                     <Button Content="История" Padding="10,4" Margin="6,0,0,0" Click="History_Click" />
                 </StackPanel>
@@ -108,8 +108,8 @@
                       CanUserAddRows="False" SelectionMode="Single"
                       HeadersVisibility="Column" GridLinesVisibility="Horizontal"
                       MouseDoubleClick="TracksGrid_MouseDoubleClick"
-                      SelectedItem="{Binding SelectedTrack}"
-                      ItemsSource="{Binding TracksView}">
+                      SelectedItem="{Binding Playlist.SelectedTrack}"
+                      ItemsSource="{Binding Playlist.TracksView}">
                 <DataGrid.RowStyle>
                     <Style TargetType="DataGridRow">
                         <Style.Triggers>

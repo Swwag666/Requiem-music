@@ -53,57 +53,57 @@ public partial class MainWindow : Window
             return;
         }
 
-        var dialog = new PlaylistNameWindow("Новый плейлист", "Плейлист " + (player.Playlists.Count + 1))
+        var dialog = new PlaylistNameWindow("Новый плейлист", "Плейлист " + (player.Playlist.Playlists.Count + 1))
         {
             Owner = this
         };
 
         if (dialog.ShowDialog() == true)
         {
-            player.CreatePlaylist(dialog.PlaylistName);
+            player.Playlist.CreatePlaylist(dialog.PlaylistName);
         }
     }
 
     private void RenamePlaylist_Click(object sender, RoutedEventArgs e)
     {
-        if (DataContext is not PlayerViewModel player || player.SelectedPlaylist is null)
+        if (DataContext is not PlayerViewModel player || player.Playlist.SelectedPlaylist is null)
         {
             return;
         }
 
-        var dialog = new PlaylistNameWindow("Переименовать плейлист", player.SelectedPlaylist.Name)
+        var dialog = new PlaylistNameWindow("Переименовать плейлист", player.Playlist.SelectedPlaylist.Name)
         {
             Owner = this
         };
 
         if (dialog.ShowDialog() == true)
         {
-            player.RenameSelectedPlaylist(dialog.PlaylistName);
+            player.Playlist.RenameSelectedPlaylist(dialog.PlaylistName);
         }
     }
 
     private void DeletePlaylist_Click(object sender, RoutedEventArgs e)
     {
-        if (DataContext is not PlayerViewModel player || player.SelectedPlaylist is null)
+        if (DataContext is not PlayerViewModel player || player.Playlist.SelectedPlaylist is null)
         {
             return;
         }
 
         var answer = MessageBox.Show(
-            $"Удалить плейлист «{player.SelectedPlaylist.Name}»?",
+            $"Удалить плейлист «{player.Playlist.SelectedPlaylist.Name}»?",
             "Requiem",
             MessageBoxButton.YesNo,
             MessageBoxImage.Question);
 
         if (answer == MessageBoxResult.Yes)
         {
-            player.DeleteSelectedPlaylist();
+            player.Playlist.DeleteSelectedPlaylist();
         }
     }
 
     private void Properties_Click(object sender, RoutedEventArgs e)
     {
-        if (DataContext is not PlayerViewModel player || player.SelectedTrack is null)
+        if (DataContext is not PlayerViewModel player || player.Playlist.SelectedTrack is null)
         {
             MessageBox.Show("Выберите трек в списке.", "Requiem", MessageBoxButton.OK, MessageBoxImage.Information);
             return;
@@ -111,7 +111,7 @@ public partial class MainWindow : Window
 
         var window = new TrackPropertiesWindow
         {
-            DataContext = player.SelectedTrack,
+            DataContext = player.Playlist.SelectedTrack,
             Owner = this
         };
 

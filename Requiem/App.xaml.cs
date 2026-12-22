@@ -18,10 +18,11 @@ public partial class App : Application
         var dbPath = Path.Combine(baseDirectory, "requiem.db");
         var db = OpenDatabase(dbPath);
 
-        var player = new PlayerViewModel(
-            new PlaylistService(db),
-            new HistoryService(db),
-            new SettingsService(Path.Combine(baseDirectory, "settings.json")));
+        var library = new PlaylistService(db);
+        var history = new HistoryService(db);
+        var settings = new SettingsService(Path.Combine(baseDirectory, "settings.json"));
+        var playlist = new PlaylistViewModel(library, new TagService(), settings);
+        var player = new PlayerViewModel(playlist, library, history);
 
         var window = new MainWindow { DataContext = player };
 

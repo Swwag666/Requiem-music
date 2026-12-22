@@ -132,7 +132,7 @@ SQLite, один файл `requiem.db` рядом с программой, со�
 ```
 Requiem/
 ├── Models/       Track, Playlist, PlaylistTrack, PlayEvent, RepeatMode
-├── ViewModels/   PlayerViewModel (плеер, плейлисты, поиск), HistoryViewModel
+├── ViewModels/   PlayerViewModel, PlaylistViewModel, HistoryViewModel
 ├── Views/        MainWindow, TrackPropertiesWindow, HistoryWindow, PlaylistNameWindow
 ├── Music/        треки (демо), копируются к exe
 ├── Services/     PlaybackService, TagService, PlaylistService, HistoryService, SettingsService
