@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations.Schema;
+using System.IO;
 using Requiem.Common;
 
 namespace Requiem.Models;
@@ -12,6 +13,7 @@ public class Track : ObservableObject
     private TimeSpan _duration;
     private int _playCount;
     private int _number;
+    private bool _isMissing;
 
     public int Id { get; set; }
 
@@ -20,6 +22,13 @@ public class Track : ObservableObject
     {
         get => _number;
         set => Set(ref _number, value);
+    }
+
+    [NotMapped]
+    public bool IsMissing
+    {
+        get => _isMissing;
+        set => Set(ref _isMissing, value);
     }
 
     public string Path
@@ -70,6 +79,41 @@ public class Track : ObservableObject
         {
             var minutes = (int)Duration.TotalMinutes;
             return $"{minutes}:{Duration.Seconds:00}";
+        }
+    }
+
+    [NotMapped]
+    public string FileSizeText
+    {
+        get
+        {
+            try
+            {
+                var info = new FileInfo(Path);
+
+                if (!info.Exists)
+                {
+                    return "файл не найден";
+                }
+
+                var size = info.Length;
+
+                if (size < 1024)
+                {
+                    return $"{size} Б";
+                }
+
+                if (size < 1024 * 1024)
+                {
+                    return $"{size / 1024.0:0.0} КБ";
+                }
+
+                return $"{size / (1024.0 * 1024.0):0.0} МБ";
+            }
+            catch (Exception)
+            {
+                return "—";
+            }
         }
     }
 }
