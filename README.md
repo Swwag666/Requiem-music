@@ -74,6 +74,10 @@
 | Теги | TagLib# |
 | База данных | SQLite через Entity Framework Core (Microsoft.EntityFrameworkCore.Sqlite) |
 
+## Скачать готовую версию
+
+На странице [Releases](https://github.com/Swwag666/Requiem-music/releases) лежит `Requiem-win-x64.zip` — один самостoятельный `Requiem.exe` и папка `Music` с демо-треками. Скачать, распаковать, запустить `Requiem.exe`. .NET устанавливать не нужно.
+
 ## Сборка и запуск
 
 Нужны Windows и [.NET SDK 8](https://dotnet.microsoft.com/download/dotnet/8.0).
